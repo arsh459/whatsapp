@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ConversationRepository extends JpaRepository<Conversation, UUID> {
 
+    boolean existsByIdAndUsersId(UUID conversationId, UUID userId);
+
     @Query("""
             select c from Conversation c
             join c.users first

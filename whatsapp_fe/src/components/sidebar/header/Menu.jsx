@@ -21,7 +21,6 @@ export default function Menu() {
         <li
           className="py-3 pl-5 cursor-pointer hover:bg-dark_bg_3"
           onClick={() => {
-            console.log("in logout")
             dispatch(logout())
           }}
         >

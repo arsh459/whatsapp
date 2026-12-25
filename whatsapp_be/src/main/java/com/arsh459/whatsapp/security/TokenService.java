@@ -47,16 +47,24 @@ public class TokenService {
         return encode(refreshEncoder, userId, properties.refreshTokenTtl());
     }
 
+    public Optional<UUID> verifyAccessToken(String token) {
+        return verify(accessDecoder, token);
+    }
+
     public Optional<UUID> verifyRefreshToken(String token) {
-        try {
-            return Optional.of(UUID.fromString(refreshDecoder.decode(token).getSubject()));
-        } catch (JwtException exception) {
-            return Optional.empty();
-        }
+        return verify(refreshDecoder, token);
     }
 
     public JwtDecoder accessTokenDecoder() {
         return accessDecoder;
+    }
+
+    private static Optional<UUID> verify(JwtDecoder decoder, String token) {
+        try {
+            return Optional.of(UUID.fromString(decoder.decode(token).getSubject()));
+        } catch (JwtException exception) {
+            return Optional.empty();
+        }
     }
 
     private static String encode(JwtEncoder encoder, UUID userId, Duration ttl) {

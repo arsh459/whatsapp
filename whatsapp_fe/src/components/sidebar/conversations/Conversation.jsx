@@ -22,7 +22,6 @@ function Conversation({ convo, socket, online, typing }) {
     token,
   }
   async function openConversation() {
-    console.log(values)
     let newConvo = await dispatch(open_create_conversation(values))
     socket.emit("join conversation", newConvo.payload._id)
   }

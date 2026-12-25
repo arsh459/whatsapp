@@ -15,7 +15,6 @@ export default function ChatContainer({ onlineUsers, typing }) {
   const { user } = useSelector((state) => state.user)
   const { token } = user
   const values = { token, convo_id: activeConversation?._id }
-  console.log("messges", messages)
   useEffect(() => {
     if (activeConversation._id) {
       dispatch(getConversationMessages(values))

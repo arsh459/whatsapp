@@ -26,6 +26,6 @@ const uploadToCloudinary = async (formData) => {
       .then(({ data }) => {
         resolve(data)
       })
-      .catch((err) => console.log(err))
+      .catch((err) => console.error(err))
   })
 }

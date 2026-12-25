@@ -12,18 +12,14 @@ import { io } from "socket.io-client"
 import SocketContext from "./context/SocketContext"
 const socket = io(
   import.meta.env.VITE_SOCKET_ENDPOINT ||
-    import.meta.env.VITE_API_ENDPOINT.split("/api/v1")[0]
+    import.meta.env.VITE_API_ENDPOINT.split("/api/v1")[0],
+  { autoConnect: false }
 )
 function App() {
   let { user } = useSelector((store) => {
     return store.user
   })
-  let { files } = useSelector((store) => {
-    return store.chat
-  })
-  console.log("files", files)
   const token = user.token
-  console.log("data", user)
 
   return (
     <div className="dark">

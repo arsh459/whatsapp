@@ -22,7 +22,6 @@ function Input({ message, setMessage, textRef, socket }) {
       }
     }, timer)
   }
-  console.log("message", message)
   return (
     <div className="w-full ">
       <input

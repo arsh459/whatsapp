@@ -16,12 +16,9 @@ export default function EmojiPickerApp({
     textRef.current.selectionEnd = cursorPosition
   }, [cursorPosition])
   function handleEmoji(emojidata, e) {
-    console.log(emojidata)
     const { emoji } = emojidata
     const ref = textRef.current
-    console.log(message)
     ref.focus()
-    console.log("in the emoji picker", message)
     const start = message.substring(0, ref.selectionStart)
     const end = message.substring(ref.selectionStart)
     const newText = start + emoji + end

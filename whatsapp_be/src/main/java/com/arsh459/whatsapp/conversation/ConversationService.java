@@ -39,6 +39,11 @@ public class ConversationService {
     }
 
     @Transactional(readOnly = true)
+    public boolean isMember(UUID conversationId, UUID userId) {
+        return conversations.existsByIdAndUsersId(conversationId, userId);
+    }
+
+    @Transactional(readOnly = true)
     public Conversation getMemberConversation(UUID conversationId, UUID userId) {
         Conversation conversation = conversations.findById(conversationId)
                 .orElseThrow(() -> ApiException.notFound("Conversation does not exist"));

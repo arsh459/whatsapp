@@ -14,7 +14,6 @@ function Contact({ contact, setSearchResults, socket }) {
   }
 
   async function openConversation() {
-    console.log(values)
     let newConvo = await dispatch(open_create_conversation(values))
     socket.emit("join conversation", newConvo.payload._id)
     setSearchResults([])

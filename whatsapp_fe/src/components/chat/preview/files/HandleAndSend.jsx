@@ -4,6 +4,7 @@ import { CloseIcon, SendIcon } from "../../../../svg"
 import { uploadFiles } from "../../../../utils/upload"
 import { useState } from "react"
 import {
+  clearFiles,
   removeFileFromFiles,
   sendMessage,
 } from "../../../../features/chatSlice"
@@ -17,36 +18,47 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
   const { token } = user
   const [loading, setLoading] = useState(false)
 
+  const [error, setError] = useState("")
+
   //send Message handler
   const sendMessageHandler = async (e) => {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
-
-    // upload files
-    const uploaded_files = await uploadFiles(files)
-
-    // //send the message
-    const values = {
-      token,
-      message,
-      convo_id: activeConversation._id,
-      files: uploaded_files.length > 0 ? uploaded_files : [],
+    setError("")
+    try {
+      const uploaded_files = await uploadFiles(files)
+      const newMessage = await dispatch(
+        sendMessage({
+          token,
+          message,
+          convo_id: activeConversation._id,
+          files: uploaded_files,
+        })
+      ).unwrap()
+      socket.emit("send message", newMessage)
+      dispatch(clearFiles())
+    } catch (err) {
+      console.error(err)
+      setError("Could not send your files. Please try again.")
+    } finally {
+      setLoading(false)
     }
-    let newMsg = await dispatch(sendMessage(values))
-    socket.emit("send message", newMsg.payload)
-    setLoading(false)
   }
 
   //handle Remove files
-  async function handleRemoveFile(index) {
-    let updatedFiles = files.filter((e, i) => i != index)
-    await dispatch(removeFileFromFiles(updatedFiles))
+  function handleRemoveFile(index) {
+    const updatedFiles = files.filter((_, i) => i !== index)
+    const nextIndex = index < activeIndex ? activeIndex - 1 : activeIndex
+    setActiveIndex(Math.max(0, Math.min(nextIndex, updatedFiles.length - 1)))
+    dispatch(removeFileFromFiles(updatedFiles))
   }
 
   return (
     <div className="flex w-[97%] items-center justify-between mt-2 border-t dark:border-dark_border_2">
-      {/* empty */}
-      <span></span>
+      <span role="alert" className="max-w-[25%] mt-2 text-sm text-red-400">
+        {error}
+      </span>
       {/* list files */}
       <div className="flex gap-x-2">
         {files.map((file, i) => {
@@ -82,9 +94,9 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
               )}
               <div
                 className="removeFileIcon hidden"
-                data-key={i}
                 onClick={(e) => {
-                  handleRemoveFile(e.currentTarget.getAttribute("data-key"))
+                  e.stopPropagation()
+                  handleRemoveFile(i)
                 }}
               >
                 <CloseIcon className="dark:fill-red-500 absolute right-0 top-0 w-4 h-4" />

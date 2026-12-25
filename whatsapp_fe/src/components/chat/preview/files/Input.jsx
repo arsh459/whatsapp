@@ -9,7 +9,7 @@ export default function Input({ message, setMessage }) {
         onChange={(e) => {
           setMessage(e.target.value)
         }}
-        className="w-full bg-transparent h-11 pl-2 focus:outline-none border-none dark:text-dark_text_1"
+        className="w-full bg-transparent h-11 pl-2 focus:outline-hidden border-none dark:text-dark_text_1"
       />
     </div>
   )

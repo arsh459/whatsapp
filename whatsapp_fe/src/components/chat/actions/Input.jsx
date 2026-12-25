@@ -28,7 +28,7 @@ function Input({ message, setMessage, textRef, socket }) {
       <input
         type="text"
         ref={textRef}
-        className="dark:bg-dark_hover_1 dark dark:text-dark_text_1 outline-none h-[45px] w-full flex-1 rounded-lg pl-4"
+        className="dark:bg-dark_hover_1 dark dark:text-dark_text_1 outline-hidden h-[45px] w-full flex-1 rounded-lg pl-4"
         placeholder="Type a message"
         value={message}
         onChange={onChangeHandler}

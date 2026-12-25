@@ -4,7 +4,7 @@ import { signInSchema } from "../../utils/validation.js"
 import AuthInput from "./AuthInput.jsx"
 import { useDispatch, useSelector } from "react-redux"
 import { PulseLoader } from "react-spinners"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router"
 import { loginUser } from "../../features/userSlice.js"
 
 export default function RegisterForm() {
@@ -66,7 +66,7 @@ export default function RegisterForm() {
           )}
           {/* Submit Button */}
           <button
-            className="w-full justify-center bg-green_1 text-gray-100 p-4 rounded-full tracking-wide font-semibold focus:outline-none hover:bg-green_2 shadow-lg cursor-pointer transition ease-in duration-300"
+            className="w-full justify-center bg-green_1 text-gray-100 p-4 rounded-full tracking-wide font-semibold focus:outline-hidden hover:bg-green_2 shadow-lg cursor-pointer transition ease-in duration-300"
             type="submit"
           >
             {status == "loading" ? (

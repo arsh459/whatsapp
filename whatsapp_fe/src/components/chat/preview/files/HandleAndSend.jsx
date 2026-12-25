@@ -9,7 +9,6 @@ import {
 } from "../../../../features/chatSlice"
 import SocketContext from "../../../../context/SocketContext"
 import { ClipLoader } from "react-spinners"
-import VideoThumbnail from "react-video-thumbnail"
 
 function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
   const dispatch = useDispatch()
@@ -56,7 +55,7 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
             <div
               key={i}
               className={`fileThumbnail relative w-14 h-14 border dark:border-white rounded-md overflow-hidden mt-2 cursor-pointer flex align-middle ${
-                activeIndex === i ? "border-[3px] !border-green_1" : ""
+                activeIndex === i ? "border-[3px] border-green_1!" : ""
               }`}
               onClick={() => {
                 setActiveIndex(i)
@@ -69,14 +68,13 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
                   className="w-full h-full object-cover"
                 />
               ) : file.type === "VIDEO" ? (
-                <>
-                  {/* <video src={file.fileData} /> */}
-                  <VideoThumbnail
-                    videoUrl={file.fileData}
-                    width={"14px"}
-                    height={"14px"}
-                  />
-                </>
+                <video
+                  src={file.fileData}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <img
                   src={`../../../../images/file/${file.type}.png`}

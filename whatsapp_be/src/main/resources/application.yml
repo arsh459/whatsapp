@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: whatsapp-backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/whatsapp}
+    username: ${DATABASE_USERNAME:whatsapp}
+    password: ${DATABASE_PASSWORD:whatsapp}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 50
+
+server:
+  port: ${PORT:8000}
+  compression:
+    enabled: true
+
+app:
+  access-token-secret: ${ACCESS_TOKEN_SECRET}
+  refresh-token-secret: ${REFRESH_TOKEN_SECRET}
+  access-token-ttl: 10d
+  refresh-token-ttl: 30d
+  client-endpoint: ${CLIENT_ENDPOINT:http://localhost:3000}
+  socket-port: ${SOCKET_PORT:8001}
+  default-picture: ${DEFAULT_PICTURE:https://res.cloudinary.com/dkd5jblv5/image/upload/v1675976806/Default_ProfilePicture_gjngnb.png}
+  default-status: ${DEFAULT_STATUS:Hey there ! I am using whatsapp}

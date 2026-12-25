@@ -1,14 +1,17 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit"
-import { persistReducer, persistStore } from "redux-persist"
-import createFilter from "redux-persist-transform-filter"
-import storage from "redux-persist/lib/storage"
+import { createTransform, persistReducer, persistStore } from "redux-persist"
+import storage from "redux-persist/es/storage"
 
 //slices
 import userSlice from "../features/userSlice"
 import chatSlice from "../features/chatSlice"
 
 //saveUserOnlyFilter
-const saveUserOnlyFilter = createFilter("user", ["user"])
+const saveUserOnlyFilter = createTransform(
+  ({ user }) => ({ user }),
+  null,
+  { whitelist: ["user"] }
+)
 
 //persist config
 const persistConfig = {

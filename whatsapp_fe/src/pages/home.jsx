@@ -25,22 +25,32 @@ function Home({ socket }) {
   useEffect(() => {
     socket.emit("join", user._id)
     // get Online user
-    socket.on("get-online-users", (users) => {
+    const handleOnlineUsers = (users) => {
       console.log(users)
       setOnlineUsers(users)
-    })
+    }
+    socket.on("get-online-users", handleOnlineUsers)
+    return () => socket.off("get-online-users", handleOnlineUsers)
   }, [user])
   //listening to received messages
   useEffect(() => {
-    socket.on("receive message", (message) => {
+    const handleMessage = (message) => {
       dispatch(updateMessagesAndConversation(message))
-    })
-    socket.on("typing", (conversation) => {
+    }
+    const handleTyping = (conversation) => {
       setTyping(conversation)
-    })
-    socket.on("stop typing", (conversation) => {
+    }
+    const handleStopTyping = () => {
       setTyping(false)
-    })
+    }
+    socket.on("receive message", handleMessage)
+    socket.on("typing", handleTyping)
+    socket.on("stop typing", handleStopTyping)
+    return () => {
+      socket.off("receive message", handleMessage)
+      socket.off("typing", handleTyping)
+      socket.off("stop typing", handleStopTyping)
+    }
   }, [])
   return (
     <div className="h-screen dark:bg-dark_bg_1 flex items-center justify-center  overflow-hidden">

@@ -3,14 +3,17 @@ import {
   Route,
   Routes,
   Navigate,
-} from "react-router-dom"
+} from "react-router"
 import Home from "./pages/home"
 import Login from "./pages/login"
 import Register from "./pages/register"
 import { useSelector } from "react-redux"
 import { io } from "socket.io-client"
 import SocketContext from "./context/SocketContext"
-const socket = io(process.env.REACT_APP_API_ENDPOINT.split("/api/v1")[0])
+const socket = io(
+  import.meta.env.VITE_SOCKET_ENDPOINT ||
+    import.meta.env.VITE_API_ENDPOINT.split("/api/v1")[0]
+)
 function App() {
   let { user } = useSelector((store) => {
     return store.user

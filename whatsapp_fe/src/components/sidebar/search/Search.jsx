@@ -11,7 +11,7 @@ export default function Search({ searchLength, setSearchResults }) {
     if (input && e.key === "Enter") {
       try {
         const { data } = await axios.get(
-          `${process.env.REACT_APP_API_ENDPOINT}/user?search=${input}`,
+          `${import.meta.env.VITE_API_ENDPOINT}/user?search=${input}`,
           { headers: { Authorization: `Bearer ${token}` } }
         )
         setSearchResults(data)

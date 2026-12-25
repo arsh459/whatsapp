@@ -5,12 +5,12 @@ import { signUpSchema } from "../../utils/validation.js"
 import AuthInput from "./AuthInput.jsx"
 import { useDispatch, useSelector } from "react-redux"
 import { PulseLoader } from "react-spinners"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router"
 import { changeStatus, registerUser } from "../../features/userSlice.js"
 import Picture from "./Picture.jsx"
 import axios from "axios"
-const cloud_secret = process.env.REACT_APP_CLOUD_SECRET
-const cloud_name = process.env.REACT_APP_CLOUD_NAME
+const cloud_secret = import.meta.env.VITE_CLOUD_SECRET
+const cloud_name = import.meta.env.VITE_CLOUD_NAME
 
 export default function RegisterForm() {
   const { status, error } = useSelector((store) => {
@@ -107,7 +107,7 @@ export default function RegisterForm() {
           )}
           {/* Submit Button */}
           <button
-            className="w-full justify-center bg-green_1 text-gray-100 p-4 rounded-full tracking-wide font-semibold focus:outline-none hover:bg-green_2 shadow-lg cursor-pointer transition ease-in duration-300"
+            className="w-full justify-center bg-green_1 text-gray-100 p-4 rounded-full tracking-wide font-semibold focus:outline-hidden hover:bg-green_2 shadow-lg cursor-pointer transition ease-in duration-300"
             type="submit"
           >
             {status == "loading" ? (

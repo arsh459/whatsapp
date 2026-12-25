@@ -18,7 +18,7 @@ It is a web application in which realtime conversation can happen between multip
 
 ### Technologies Used
 
-- React.js, Express.js, NodeJs, MongoDB
+- React.js, Java 21, Spring Boot, PostgreSQL, Socket.IO
 - Redux, Slices
 - Tailwind Css
 
@@ -65,52 +65,60 @@ Providing the steps to run application in your local machine.
 git clone https://github.com/arsh459/whatsapp.git
 ```
 
-2. Install dependencies.
+2. Install the frontend dependencies.
 
 ```bash
-# Installing dependencies frontend
 cd whatsapp_fe
-npm install
-
-# Installing dependencies backend
-cd whatsapp_be
 npm install
 ```
 
 ### Run the application
 
-1. Set Environment Variables. These are demo environment variables, You can set your own variables.
+You need Java 21, Maven, Node.js and Docker.
+
+1. Create `whatsapp_be/.env` from the example and replace both token secrets with random strings of at least 32 characters (`openssl rand -hex 32`).
 
 ```bash
-
-# in whatsapp_be
-PORT=8000
-NODE_ENV=development
-DATABASE_URL=mongodb+srv://arshgoyal459:Zxcvbnm1@cluster0.0lsykzj.mongodb.net/whatsapp?retryWrites=true&w=majority
-ACCESS_TOKEN_SECRET=Zxcvbnm1@
-REFRESH_TOKEN_SECRET=Newretypenew1@
-DEFAULT_PICTURE=https://res.cloudinary.com/dkd5jblv5/image/upload/v1675976806/Default_ProfilePicture_gjngnb.png
-DEFAULT_STATUS=Hey there ! I am using whatsapp
-CLIENT_ENDPOINT=http://localhost:3000
-
-
-# in whatsapp_fe
-REACT_APP_API_ENDPOINT=http://localhost:8000/api/v1
-REACT_APP_DARK_BACKGROUND=https:res.cloudinary.com/dmhcnhtng/image/upload/v1677358270/Untitled-1_copy_rpx8yb.jpg
-REACT_APP_CLOUD_NAME=druzo4mjl
-REACT_APP_CLOUD_SECRET=zj7ivgjc
-REACT_APP_API_KEY=911762391998374
-
+cd whatsapp_be
+cp .env.example .env
 ```
 
-2. Start the application.
+2. Create `whatsapp_fe/.env`.
 
 ```bash
-# Installing dependencies frontend
+VITE_API_ENDPOINT=http://localhost:8000/api/v1
+VITE_SOCKET_ENDPOINT=http://localhost:8001
+VITE_CLOUD_NAME=<your cloudinary cloud name>
+VITE_CLOUD_SECRET=<your cloudinary unsigned upload preset>
+```
+
+3. Start PostgreSQL and the backend. Flyway creates the tables on first start.
+
+```bash
+cd whatsapp_be
+docker compose up -d
+mvn spring-boot:run
+```
+
+4. Start the frontend.
+
+```bash
 cd whatsapp_fe
 npm start
+```
 
-# Installing dependencies backend
+| Service    | Port |
+| ---------- | ---- |
+| Frontend   | 3000 |
+| REST API   | 8000 |
+| Socket.IO  | 8001 |
+| PostgreSQL | 5432 |
+
+### Tests
+
+The backend tests start their own PostgreSQL container, so Docker must be running.
+
+```bash
 cd whatsapp_be
-npm run dev
+mvn test
 ```

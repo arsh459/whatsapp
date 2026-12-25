@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux"
 import Message from "./Message"
-import { useEffect, useRef } from "react"
+import { Fragment, useEffect, useRef } from "react"
 import Typing from "./Typing"
 import FileMessage from "./files/FileMessage"
 
@@ -12,23 +12,21 @@ export default function ChatMessages({ typing }) {
     endRef.current.scrollIntoView({ behaviour: "smooth" })
   }, [messages])
   return (
-    <div className="mb-[60px] flex-1 bg-[url('https:res.cloudinary.com/dmhcnhtng/image/upload/v1677358270/Untitled-1_copy_rpx8yb.jpg')] bg-cover bg-no-repeat overflow-auto scrollbar py-2 px-[5%] overflow_scrollbar_1">
+    <div className="mb-[60px] flex-1 bg-[url('https://res.cloudinary.com/dmhcnhtng/image/upload/v1677358270/Untitled-1_copy_rpx8yb.jpg')] bg-cover bg-no-repeat overflow-auto scrollbar py-2 px-[5%] overflow_scrollbar_1">
       {/* Messages */}
       {messages &&
         messages.map((message) => {
           return (
-            <>
+            <Fragment key={message._id}>
               {/* message files */}
               {message.files.length > 0 ? (
-                message.files.map((file) => (
-                  <>
-                    <FileMessage
-                      FileMessage={file}
-                      message={message}
-                      key={message._id}
-                      me={user._id === message.sender._id}
-                    />
-                  </>
+                message.files.map((file, index) => (
+                  <FileMessage
+                    FileMessage={file}
+                    message={message}
+                    key={index}
+                    me={user._id === message.sender._id}
+                  />
                 ))
               ) : (
                 <></>
@@ -39,14 +37,13 @@ export default function ChatMessages({ typing }) {
                 <>
                   <Message
                     message={message}
-                    key={message._id}
                     me={user._id === message.sender._id}
                   />
                 </>
               ) : (
                 <></>
               )}
-            </>
+            </Fragment>
           )
         })}
 

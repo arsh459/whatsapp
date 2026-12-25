@@ -1,16 +1,58 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-dark_bg_1: #111B21;
+  --color-dark_bg_2: #202C33;
+  --color-dark_bg_3: #182229;
+  --color-dark_bg_4: #222E35;
+  --color-dark_bg_5: #233138;
+  --color-dark_bg_6: #101A20;
+  --color-dark_border_1: #222D34;
+  --color-dark_border_2: #313D45;
+  --color-dark_hover_1: #2A3942;
+  --color-dark_svg_1: #AEBAC1;
+  --color-dark_svg_2: #8696A0;
+  --color-blue_1: #53BDEB;
+  --color-blue_2: #3E7B96;
+  --color-dark_text_1: #E9EDEF;
+  --color-dark_text_2: #8696A0;
+  --color-dark_text_3: #8696a0;
+  --color-dark_text_4: #D1D6D8;
+  --color-dark_text_5: #99BEB7;
+  --color-dark_scrollbar: #374045;
+  --color-green_1: #00A884;
+  --color-green_2: #008069;
+  --color-green_3: #005C4B;
+  --color-green_4: #025144;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility container {
+  width: calc(100% - 38px);
+  max-width: 1600px;
+}
 
 @layer components {
   * {
     box-sizing: border-box;
   }
 
-  .container {
-    width: calc(100% - 38px);
-    max-width: 1600px;
-  }
   .flex0030 {
     flex: 0 0 30%;
   }
@@ -34,7 +76,7 @@
     @apply text-dark_text_2;
   }
   .input {
-    @apply w-full dark:bg-dark_bg_2 p-1.5 dark:text-dark_text_1 rounded-lg flex-1 outline-none;
+    @apply w-full dark:bg-dark_bg_2 p-1.5 dark:text-dark_text_1 rounded-lg flex-1 outline-hidden;
   }
   .convos {
     height: calc(100vh - 220px);
@@ -128,9 +170,6 @@
   border-radius: 0 !important;
   border: none !important;
   font-size: 13px;
-}
-.epr-preview {
-  display: none !important;
 }
 .epr-emoji-category-label {
   background: transparent !important;

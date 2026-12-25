@@ -9,13 +9,11 @@ import { ChatContainer, WhatsappHome } from "../components/chat"
 import SocketContext from "../context/SocketContext"
 
 function Home({ socket }) {
-  console.log(socket)
   const dispatch = useDispatch()
   const { user } = useSelector((state) => state.user)
   const { activeConversation } = useSelector((state) => state.chat)
   const [onlineUsers, setOnlineUsers] = useState([])
   const [typing, setTyping] = useState(false)
-  console.log("activeConversation", activeConversation)
   useEffect(() => {
     if (user?.token) {
       dispatch(getConversations(user.token))
@@ -23,14 +21,22 @@ function Home({ socket }) {
   }, [user])
 
   useEffect(() => {
-    socket.emit("join", user._id)
+    const handleConnect = () => {
+      socket.emit("join", user._id)
+    }
     // get Online user
     const handleOnlineUsers = (users) => {
-      console.log(users)
       setOnlineUsers(users)
     }
+    socket.on("connect", handleConnect)
     socket.on("get-online-users", handleOnlineUsers)
-    return () => socket.off("get-online-users", handleOnlineUsers)
+    socket.auth = { token: user.token }
+    socket.connect()
+    return () => {
+      socket.off("connect", handleConnect)
+      socket.off("get-online-users", handleOnlineUsers)
+      socket.disconnect()
+    }
   }, [user])
   //listening to received messages
   useEffect(() => {

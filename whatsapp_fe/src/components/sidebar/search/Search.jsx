@@ -16,7 +16,7 @@ export default function Search({ searchLength, setSearchResults }) {
         )
         setSearchResults(data)
       } catch (error) {
-        console.log(error.response.data.error.message)
+        console.error(error.response.data.error.message)
       }
     } else {
       setSearchResults([])

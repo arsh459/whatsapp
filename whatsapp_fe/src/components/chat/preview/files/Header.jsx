@@ -16,7 +16,6 @@ export default function Header({ activeIndex }) {
         <div
           className="translate-x-4 cursor-pointer"
           onClick={() => {
-            console.log("inside close icon")
             clearFilesHandler()
           }}
         >

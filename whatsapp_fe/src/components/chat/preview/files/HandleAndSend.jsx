@@ -24,7 +24,6 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
 
     // upload files
     const uploaded_files = await uploadFiles(files)
-    console.log(uploaded_files)
 
     // //send the message
     const values = {
@@ -85,7 +84,6 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
                 className="removeFileIcon hidden"
                 data-key={i}
                 onClick={(e) => {
-                  console.log("index", e.currentTarget.getAttribute("data-key"))
                   handleRemoveFile(e.currentTarget.getAttribute("data-key"))
                 }}
               >

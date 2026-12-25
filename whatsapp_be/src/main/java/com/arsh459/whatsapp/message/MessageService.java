@@ -7,6 +7,7 @@ import com.arsh459.whatsapp.conversation.ConversationService;
 import com.arsh459.whatsapp.conversation.ConversationSummary;
 import com.arsh459.whatsapp.user.UserService;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,12 @@ public class MessageService {
                 request.files() == null ? List.of() : request.files()));
         conversation.setLatestMessage(message);
         return MessageResponse.of(message, ConversationSummary.from(conversation));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<MessageResponse<ConversationSummary>> findSentMessage(UUID messageId, UUID senderId) {
+        return messages.findByIdAndSenderId(messageId, senderId)
+                .map(message -> MessageResponse.of(message, ConversationSummary.from(message.getConversation())));
     }
 
     @Transactional(readOnly = true)

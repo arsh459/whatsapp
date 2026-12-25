@@ -15,8 +15,6 @@ export default function Conversations({ onlineUsers, typing }) {
         {conversations &&
           conversations
             .filter((c) => {
-              console.log("id", c._id)
-              console.log("id", activeConversation._id)
               return c.latestMessage || c._id === activeConversation._id
             })
             .map((convo) => {

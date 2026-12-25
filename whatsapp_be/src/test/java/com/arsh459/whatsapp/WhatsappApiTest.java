@@ -3,15 +3,20 @@ package com.arsh459.whatsapp;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,11 +25,16 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest(properties = {
@@ -42,6 +52,20 @@ class WhatsappApiTest {
         @ServiceConnection
         PostgreSQLContainer postgres() {
             return new PostgreSQLContainer("postgres:17");
+        }
+
+        @Bean
+        GenericContainer<?> s3() {
+            return new GenericContainer<>("adobe/s3mock:5.2.3")
+                    .withEnv("COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS", "whatsapp-files")
+                    .withExposedPorts(9090)
+                    .waitingFor(Wait.forHttp("/").forPort(9090));
+        }
+
+        @Bean
+        DynamicPropertyRegistrar s3Endpoint(GenericContainer<?> s3) {
+            return registry -> registry.add(
+                    "app.s3-endpoint", () -> "http://" + s3.getHost() + ":" + s3.getMappedPort(9090));
         }
     }
 
@@ -155,6 +179,49 @@ class WhatsappApiTest {
         postJson("/message", alice.token(), """
                 {"convo_id": "%s"}""".formatted(conversationId)).andExpect(status().isBadRequest());
         getJson("/message/not-an-id", alice.token()).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void storesFilesAndPictures() throws Exception {
+        Account alice = register();
+        MockMultipartFile document = new MockMultipartFile(
+                "file", "my.notes.txt", "text/plain", "hello files".getBytes(StandardCharsets.UTF_8));
+
+        mvc.perform(multipart("/api/v1/files").file(document)).andExpect(status().isUnauthorized());
+        String body = mvc.perform(multipart("/api/v1/files").file(document)
+                        .header("Authorization", "Bearer " + alice.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.original_filename").value("my.notes"))
+                .andExpect(jsonPath("$.bytes").value(11))
+                .andReturn().getResponse().getContentAsString();
+        String url = JsonPath.read(body, "$.secure_url");
+
+        mvc.perform(get(url))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", "attachment"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(content().string("hello files"));
+        mvc.perform(get(url).header("Range", "bytes=0-4"))
+                .andExpect(status().isPartialContent())
+                .andExpect(header().string("Content-Range", "bytes 0-4/11"))
+                .andExpect(content().string("hello"));
+        mvc.perform(get("/api/v1/files/" + UUID.randomUUID() + ".png")).andExpect(status().isNotFound());
+
+        mvc.perform(multipart("/api/v1/files")
+                        .file(new MockMultipartFile("file", "page.html", "text/html", new byte[] {1}))
+                        .header("Authorization", "Bearer " + alice.token()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(multipart(HttpMethod.PUT, "/api/v1/user/picture").file(document)
+                        .header("Authorization", "Bearer " + alice.token()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(multipart(HttpMethod.PUT, "/api/v1/user/picture")
+                        .file(new MockMultipartFile("file", "me.png", "image/png", new byte[] {1, 2}))
+                        .header("Authorization", "Bearer " + alice.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.picture").value(startsWith("/api/v1/files/")));
+        postJson("/auth/login", null, """
+                {"email": "%s", "password": "Secret1!"}""".formatted(alice.email()))
+                .andExpect(jsonPath("$.user.picture").value(startsWith("/api/v1/files/")));
     }
 
     private Account register() throws Exception {

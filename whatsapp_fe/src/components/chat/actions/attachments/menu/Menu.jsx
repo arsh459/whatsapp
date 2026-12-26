@@ -11,7 +11,7 @@ import PhotoAttachment from "./PhotoAttachment"
 
 export default function Menu() {
   return (
-    <ul className="absolute bottom-14 [@media(height<500px)]:flex w-max openEmojiAnimation">
+    <ul className="absolute z-20 bottom-14 [@media(height<500px)]:flex w-max openEmojiAnimation">
       <li>
         <button type="button" className="rounded-full">
           <PollIcon />

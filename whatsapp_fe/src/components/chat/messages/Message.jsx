@@ -1,31 +1,46 @@
-import moment from "moment"
 import { TraingleIcon } from "../../../svg"
-export default function Message({ message, me }) {
+import { capitalize } from "../../../utils/string"
+import { messagePreview } from "../../../utils/chat"
+import HighlightedText from "./HighlightedText"
+import MessageMeta from "./MessageMeta"
+
+export default function Message({ message, me, query, onQuoteClick }) {
+  const { replyTo } = message
   return (
     <div
-      className={`w-full flex mt-2 space-x-3 max-w-[85%] sm:max-w-sm lg:max-w-md ${
-        me ? "ml-auto justify-end" : ""
+      className={`relative min-w-0 max-w-full dark:text-dark_text_1 p-2 rounded-lg ${
+        me ? "bg-green_3" : "dark:bg-dark_bg_2"
       }`}
     >
-      <div className="min-w-0">
-        <div
-          className={`relative h-full dark:text-dark_text_1 p-2 rounded-lg ${
-            me ? "bg-green_3" : "dark:bg-dark_bg_2"
-          }`}
+      {replyTo ? (
+        <button
+          type="button"
+          className="block w-full mb-1.5 px-2 py-1 text-left text-xs rounded-sm border-l-4 border-green_1 bg-black/20"
+          onClick={() => onQuoteClick(replyTo._id)}
         >
-          <p className="float-left h-full max-w-full text-sm pb-4 pr-8 wrap-anywhere">
-            {message.message}
-          </p>
-          <span className="absolute right-1.5 bottom-1.5 leading-none  text-xs text-dark_text_5">
-            {moment(message.createdAt).format("HH:mm")}
+          <span className="block font-bold text-green_1">
+            {capitalize(replyTo.sender.name)}
           </span>
-          {!me ? (
-            <span>
-              <TraingleIcon className="dark:fill-dark_bg_2 rotate-[60deg] absolute top-[-5px] -left-1.5" />
-            </span>
-          ) : null}
-        </div>
-      </div>
+          <span className="line-clamp-2 wrap-anywhere text-dark_text_4">
+            {messagePreview(replyTo)}
+          </span>
+        </button>
+      ) : null}
+      {message.deleted ? (
+        <p className="text-sm italic text-dark_text_2">
+          This message was deleted
+        </p>
+      ) : (
+        <p className="text-sm whitespace-pre-wrap wrap-anywhere">
+          <HighlightedText text={message.message} query={query} />
+        </p>
+      )}
+      <MessageMeta message={message} me={me} />
+      {!me ? (
+        <span>
+          <TraingleIcon className="dark:fill-dark_bg_2 rotate-[60deg] absolute top-[-5px] -left-1.5" />
+        </span>
+      ) : null}
     </div>
   )
 }

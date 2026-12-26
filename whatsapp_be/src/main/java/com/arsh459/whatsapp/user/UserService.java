@@ -1,6 +1,8 @@
 package com.arsh459.whatsapp.user;
 
 import com.arsh459.whatsapp.common.ApiException;
+import com.arsh459.whatsapp.common.Text;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -27,12 +29,12 @@ public class UserService {
         return UserResponse.from(user);
     }
 
-    public List<UserResponse> search(String keyword, UUID currentUserId) {
-        String pattern = "%" + escapeLikeWildcards(keyword) + "%";
-        return users.search(pattern, currentUserId).stream().map(UserResponse::from).toList();
+    @Transactional
+    public void markSeen(UUID id) {
+        users.findById(id).ifPresent(user -> user.setLastSeenAt(Instant.now()));
     }
 
-    private static String escapeLikeWildcards(String keyword) {
-        return keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    public List<UserResponse> search(String keyword, UUID currentUserId) {
+        return users.search(Text.containsPattern(keyword), currentUserId).stream().map(UserResponse::from).toList();
     }
 }

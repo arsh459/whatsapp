@@ -7,13 +7,17 @@ import {
   clearFiles,
   removeFileFromFiles,
   sendMessage,
+  setCompose,
 } from "../../../../features/chatSlice"
-import SocketContext from "../../../../context/SocketContext"
 import { ClipLoader } from "react-spinners"
 
-function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
+export default function HandleAndSend({
+  activeIndex,
+  setActiveIndex,
+  message,
+}) {
   const dispatch = useDispatch()
-  const { files, activeConversation } = useSelector((state) => state.chat)
+  const { files, activeConversation, compose } = useSelector((state) => state.chat)
   const { user } = useSelector((state) => state.user)
   const { token } = user
   const [loading, setLoading] = useState(false)
@@ -28,16 +32,17 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
     setError("")
     try {
       const uploaded_files = await uploadFiles(files, token)
-      const newMessage = await dispatch(
+      await dispatch(
         sendMessage({
           token,
           message,
           convo_id: activeConversation._id,
           files: uploaded_files,
+          reply_to: compose?.mode === "reply" ? compose.message._id : null,
         })
       ).unwrap()
-      socket.emit("send message", newMessage)
       dispatch(clearFiles())
+      dispatch(setCompose(null))
     } catch (err) {
       console.error(err)
       setError("Could not send your files. Please try again.")
@@ -123,11 +128,3 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
     </div>
   )
 }
-const HandleAndSendWithSocket = (props) => {
-  return (
-    <SocketContext.Consumer>
-      {(socket) => <HandleAndSend {...props} socket={socket} />}
-    </SocketContext.Consumer>
-  )
-}
-export default HandleAndSendWithSocket

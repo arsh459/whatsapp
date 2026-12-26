@@ -1,26 +1,32 @@
-import { useState } from "react"
+import { useEffect, useRef } from "react"
 import { useSelector } from "react-redux"
 import SocketContext from "../../../context/SocketContext"
 
 function Input({ message, setMessage, textRef, socket }) {
-  const [typing, setTyping] = useState(false)
   const { activeConversation } = useSelector((state) => state.chat)
+  const conversationId = activeConversation._id
+  const stopTimer = useRef(null)
+
+  const stopTyping = () => {
+    if (stopTimer.current === null) return
+    clearTimeout(stopTimer.current)
+    stopTimer.current = null
+    socket.emit("stop typing", conversationId)
+  }
+
+  useEffect(() => {
+    if (!message) stopTyping()
+  }, [message])
+
+  useEffect(() => stopTyping, [])
+
   function onChangeHandler(e) {
     setMessage(e.target.value)
-    if (!typing) {
-      setTyping(true)
-      socket.emit("typing", activeConversation._id)
+    if (stopTimer.current === null) {
+      socket.emit("typing", conversationId)
     }
-    let lastTypingTime = new Date().getTime()
-    let timer = 2000
-    setTimeout(() => {
-      let timeNow = new Date().getTime()
-      let timeDiff = timeNow - lastTypingTime
-      if (timeDiff >= timer && typing) {
-        socket.emit("stop typing", activeConversation._id)
-        setTyping(false)
-      }
-    }, timer)
+    clearTimeout(stopTimer.current)
+    stopTimer.current = setTimeout(stopTyping, 2000)
   }
   return (
     <div className="min-w-0 w-full">

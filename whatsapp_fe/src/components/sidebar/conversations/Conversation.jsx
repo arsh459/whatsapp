@@ -1,14 +1,14 @@
 import { dateHandler } from "../../../utils/date"
 import { useDispatch, useSelector } from "react-redux"
-import { open_create_conversation } from "../../../features/chatSlice"
+import MessageTicks from "../../chat/messages/MessageTicks"
+import { setActiveConversation } from "../../../features/chatSlice"
 import {
-  getConversationId,
   getConversationName,
   getConversationPicture,
+  messagePreview,
 } from "../../../utils/chat"
 import { capitalize } from "../../../utils/string"
-import SocketContext from "../../../context/SocketContext"
-function Conversation({ convo, socket, online, typing }) {
+export default function Conversation({ convo, online, typing }) {
   const dispatch = useDispatch()
   const { user } = useSelector((state) => {
     return state.user
@@ -16,19 +16,16 @@ function Conversation({ convo, socket, online, typing }) {
   const { activeConversation } = useSelector((state) => {
     return state.chat
   })
-  const { token } = user
-  const values = {
-    receiver_id: getConversationId(user, convo.users),
-    token,
-  }
-  async function openConversation() {
-    let newConvo = await dispatch(open_create_conversation(values))
-    socket.emit("join conversation", newConvo.payload._id)
-  }
+  const { latestMessage, unread } = convo
+  const isMine = latestMessage?.sender._id === user._id
+  const senderName =
+    latestMessage && convo.isGroup && !isMine && !latestMessage.deleted
+      ? `${capitalize(latestMessage.sender.name)}: `
+      : ""
   return (
     <li
       onClick={() => {
-        openConversation()
+        dispatch(setActiveConversation(convo))
       }}
       className={`list-none h-[72px] w-full dark:bg-dark_bg_1 hover:${
         convo._id !== activeConversation._id ? "dark:bg-dark_bg_2" : ""
@@ -47,44 +44,54 @@ function Conversation({ convo, socket, online, typing }) {
             }`}
           >
             <img
-              src={getConversationPicture(user, convo.users)}
+              src={getConversationPicture(user, convo)}
               alt="picture"
               className="w-full h-full object-cover"
             />
           </div>
           <div className="min-w-0 flex-1 flex flex-col">
             <h1 className="font-bold truncate">
-              {capitalize(getConversationName(user, convo.users))}
+              {getConversationName(user, convo)}
             </h1>
             <div className="flex items-center gap-x-1 dark:text-dark_text_2">
               <div className="min-w-0 flex-1 items-center gap-x-1 dark:text-dark_text_2">
                 {typing === convo._id ? (
                   <p className="text-green_1">Typing...</p>
                 ) : (
-                  <p className="truncate">{convo.latestMessage?.message}</p>
+                  <div className="flex items-center gap-x-1">
+                    {isMine && !latestMessage.deleted ? (
+                      <MessageTicks
+                        message={latestMessage}
+                        conversation={convo}
+                      />
+                    ) : null}
+                    <p className="truncate">
+                      {latestMessage
+                        ? `${senderName}${messagePreview(latestMessage)}`
+                        : ""}
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
           </div>
         </div>
         {/* right */}
-        <div className="shrink-0 flex flex-col gap-y-4 items-end text-xs">
+        <div className="shrink-0 flex flex-col gap-y-1 items-end text-xs">
           <span className="dark:text-dark_text_2">
             {convo.latestMessage && dateHandler(convo.latestMessage?.createdAt)}
           </span>
+          {unread > 0 ? (
+            <span
+              aria-label={`${unread} unread`}
+              className="min-w-5 h-5 px-1.5 flex items-center justify-center rounded-full font-bold bg-green_1 text-dark_bg_1"
+            >
+              {unread > 99 ? "99+" : unread}
+            </span>
+          ) : null}
         </div>
       </div>
       <div className="ml-16 border-b dark:border-b-dark_border_1"></div>
     </li>
   )
 }
-
-const ConversationWithContext = (props) => {
-  return (
-    <SocketContext.Consumer>
-      {(socket) => <Conversation {...props} socket={socket} />}
-    </SocketContext.Consumer>
-  )
-}
-
-export default ConversationWithContext

@@ -29,6 +29,10 @@
 }
 
 @layer base {
+  body {
+    background-color: var(--color-dark_bg_1);
+  }
+
   *,
   ::after,
   ::before,
@@ -44,8 +48,11 @@
 }
 
 @utility container {
-  width: calc(100% - 38px);
+  width: 100%;
   max-width: 1600px;
+  @media (width >= 48rem) {
+    width: calc(100% - 38px);
+  }
 }
 
 @layer components {
@@ -53,9 +60,6 @@
     box-sizing: border-box;
   }
 
-  .flex0030 {
-    flex: 0 0 30%;
-  }
   .btn {
     @apply w-[40px] h-[40px] rounded-full flex items-center justify-center active:bg-dark_hover_1;
   }
@@ -79,7 +83,8 @@
     @apply w-full dark:bg-dark_bg_2 p-1.5 dark:text-dark_text_1 rounded-lg flex-1 outline-hidden;
   }
   .convos {
-    height: calc(100vh - 220px);
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
   }
@@ -96,11 +101,16 @@
     border: 2px solid #00a884;
   }
   .hview {
-    height: calc(100vh - 290px);
+    height: calc(100dvh - 290px);
     padding: 8px 0;
   }
   .fileThumbnail:hover .removeFileIcon {
     display: block;
+  }
+  @media (hover: none) {
+    .removeFileIcon {
+      display: block;
+    }
   }
   .callbg {
     background-image: linear-gradient(black, black),
@@ -146,7 +156,7 @@
 
 /*---Emoji picker*/
 .epr-main {
-  height: 300px !important;
+  height: min(300px, calc(100dvh - 130px)) !important;
 }
 .epr-dark-theme {
   background: #202c33 !important;
@@ -170,6 +180,11 @@
   border-radius: 0 !important;
   border: none !important;
   font-size: 13px;
+}
+@media (pointer: coarse) {
+  .epr-search-container input {
+    font-size: 16px;
+  }
 }
 .epr-emoji-category-label {
   background: transparent !important;

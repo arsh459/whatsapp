@@ -89,6 +89,11 @@ export const chatSlice = createSlice({
     setActiveConversation: (state, action) => {
       state.activeConversation = action.payload
     },
+    closeConversation: (state) => {
+      state.activeConversation = {}
+      state.messages = []
+      state.files = []
+    },
     updateMessagesAndConversation: (state, action) => {
       let convo = state.activeConversation
       if (convo._id === action.payload.conversation._id) {
@@ -175,6 +180,7 @@ export const chatSlice = createSlice({
 export const {
   updateMessagesAndConversation,
   setActiveConversation,
+  closeConversation,
   addFiles,
   clearFiles,
   removeFileFromFiles,

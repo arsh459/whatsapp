@@ -55,61 +55,63 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
   }
 
   return (
-    <div className="flex w-[97%] items-center justify-between mt-2 border-t dark:border-dark_border_2">
-      <span role="alert" className="max-w-[25%] mt-2 text-sm text-red-400">
+    <div className="flex flex-wrap md:flex-nowrap w-[97%] items-center justify-between gap-x-3 mt-2 border-t dark:border-dark_border_2">
+      <span role="alert" className="w-full md:w-auto md:max-w-[25%] mt-2 empty:mt-0 text-sm text-red-400">
         {error}
       </span>
       {/* list files */}
-      <div className="flex gap-x-2">
-        {files.map((file, i) => {
-          return (
-            <div
-              key={i}
-              className={`fileThumbnail relative w-14 h-14 border dark:border-white rounded-md overflow-hidden mt-2 cursor-pointer flex align-middle ${
-                activeIndex === i ? "border-[3px] border-green_1!" : ""
-              }`}
-              onClick={() => {
-                setActiveIndex(i)
-              }}
-            >
-              {file.type === "IMAGE" ? (
-                <img
-                  src={file.fileData}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-              ) : file.type === "VIDEO" ? (
-                <video
-                  src={file.fileData}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <img
-                  src={`../../../../images/file/${file.type}.png`}
-                  className="w-8 h-10 mt-1.5 ml-2.5"
-                />
-              )}
+      <div className="min-w-0 flex-1 overflow-x-auto scrollbar">
+        <div className="flex gap-x-2 w-max mx-auto">
+          {files.map((file, i) => {
+            return (
               <div
-                className="removeFileIcon hidden"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleRemoveFile(i)
+                key={i}
+                className={`fileThumbnail shrink-0 relative w-14 h-14 border dark:border-white rounded-md overflow-hidden mt-2 cursor-pointer flex align-middle ${
+                  activeIndex === i ? "border-[3px] border-green_1!" : ""
+                }`}
+                onClick={() => {
+                  setActiveIndex(i)
                 }}
               >
-                <CloseIcon className="dark:fill-red-500 absolute right-0 top-0 w-4 h-4" />
+                {file.type === "IMAGE" ? (
+                  <img
+                    src={file.fileData}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                ) : file.type === "VIDEO" ? (
+                  <video
+                    src={file.fileData}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={`../../../../images/file/${file.type}.png`}
+                    className="w-8 h-10 mt-1.5 ml-2.5"
+                  />
+                )}
+                <div
+                  className="removeFileIcon hidden absolute right-0 top-0 p-1"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleRemoveFile(i)
+                  }}
+                >
+                  <CloseIcon className="dark:fill-red-500 w-4 h-4" />
+                </div>
               </div>
-            </div>
-          )
-        })}
-        {/* add another file */}
-        <Add setActiveIndex={setActiveIndex} />
+            )
+          })}
+          {/* add another file */}
+          <Add setActiveIndex={setActiveIndex} />
+        </div>
       </div>
 
       <div
-        className="bg-green_1 w-14 h-14 mt-2 rounded-full flex items-center justify-center cursor-pointer"
+        className="shrink-0 bg-green_1 w-14 h-14 mt-2 rounded-full flex items-center justify-center cursor-pointer"
         onClick={sendMessageHandler}
       >
         {loading ? (

@@ -2,12 +2,12 @@ import { ArrowIcon, CloseIcon, NotificationIcon } from "../../../svg"
 
 export default function Notifications() {
   return (
-    <div className="h-[90px] dark:bg-dark_bg_3 flex items-center p-[13px]">
+    <div className="h-[90px] shrink-0 dark:bg-dark_bg_3 flex items-center p-[13px]">
       {/*container*/}
       <div className="w-full flex items-center justify-between">
         {/*Left */}
         <div className="flex items-center gap-x-4">
-          <div className="cursor-pointer">
+          <div className="shrink-0 cursor-pointer">
             <NotificationIcon className="dark:fill-blue_1 " />
           </div>
           <div className="flex flex-col">
@@ -19,7 +19,7 @@ export default function Notifications() {
           </div>
         </div>
         {/*Right */}
-        <div className="cursor-pointer">
+        <div className="shrink-0 cursor-pointer">
           <CloseIcon className="dark:fill-dark_svg_2" />
         </div>
       </div>

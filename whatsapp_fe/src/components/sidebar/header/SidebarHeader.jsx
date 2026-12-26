@@ -10,7 +10,7 @@ export default function SidebarHeader() {
   const [showMenu, setShowMenu] = useState(false)
 
   return (
-    <div className="h-[59px] dark:bg-dark_bg_2 flex items-center p16">
+    <div className="h-[59px] shrink-0 dark:bg-dark_bg_2 flex items-center p16">
       {/* Container */}
       <div className="w-full flex items-center justify-between">
         {/* User image */}
@@ -18,7 +18,7 @@ export default function SidebarHeader() {
           <img
             src={user.picture}
             alt={user.name}
-            className="w-full h-full round-full object-cover"
+            className="w-full h-full rounded-full object-cover"
           />
         </button>
         {/* User icons */}

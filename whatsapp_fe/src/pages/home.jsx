@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
 import { Sidebar } from "../components/sidebar"
 import { useDispatch, useSelector } from "react-redux"
+import { useLocation, useNavigate } from "react-router"
 import {
+  closeConversation,
   getConversations,
   updateMessagesAndConversation,
 } from "../features/chatSlice"
@@ -12,8 +14,24 @@ function Home({ socket }) {
   const dispatch = useDispatch()
   const { user } = useSelector((state) => state.user)
   const { activeConversation } = useSelector((state) => state.chat)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const isChatEntry = Boolean(location.state?.chatOpen)
   const [onlineUsers, setOnlineUsers] = useState([])
   const [typing, setTyping] = useState(false)
+  useEffect(() => {
+    const isPhone = window.matchMedia("(width < 48rem)").matches
+    if (activeConversation._id && isPhone && !isChatEntry) {
+      navigate("/", { state: { chatOpen: true } })
+    }
+  }, [activeConversation._id])
+
+  useEffect(() => {
+    if (!isChatEntry) {
+      dispatch(closeConversation())
+    }
+  }, [isChatEntry])
+
   useEffect(() => {
     if (user?.token) {
       dispatch(getConversations(user.token))
@@ -59,7 +77,7 @@ function Home({ socket }) {
     }
   }, [])
   return (
-    <div className="h-screen dark:bg-dark_bg_1 flex items-center justify-center  overflow-hidden">
+    <div className="h-dvh dark:bg-dark_bg_1 flex items-center justify-center  overflow-hidden">
       {/* Container */}
       <div className="container flex h-full">
         {/* Side bar */}

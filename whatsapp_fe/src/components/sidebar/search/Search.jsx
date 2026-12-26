@@ -29,12 +29,12 @@ export default function Search({ searchLength, setSearchResults }) {
     }
   }, [searchLength])
   return (
-    <div className="h-[49px] py-1.5">
+    <div className="h-[49px] shrink-0 py-1.5">
       {/* Container */}
       <div className="px-[10px]">
         {/* Search input container */}
         <div className="flex items-center gap-x-2">
-          <div className="w-full flex dark:bg-dark_bg_2 rounded-lg pl-2">
+          <div className="min-w-0 w-full flex dark:bg-dark_bg_2 rounded-lg pl-2">
             {show || searchLength > 0 ? (
               <span
                 className="w-8 flex items-center justify-center cursor-pointer"
@@ -53,8 +53,9 @@ export default function Search({ searchLength, setSearchResults }) {
             )}
             <input
               type="text"
+              enterKeyHint="search"
               placeholder="Search or start a new chat"
-              className="input"
+              className="input min-w-0"
               value={input}
               onFocus={() => {
                 setShow(true)
@@ -73,7 +74,7 @@ export default function Search({ searchLength, setSearchResults }) {
               }}
             />
           </div>
-          <button className="btn">
+          <button className="btn shrink-0">
             <FilterIcon className="dark:fill-dark_svg_2" />
           </button>
         </div>

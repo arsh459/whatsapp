@@ -21,7 +21,7 @@ export default function ChatContainer({ onlineUsers, typing }) {
     }
   }, [activeConversation])
   return (
-    <div className="relative w-full h-screen border-l dark:border-l-dark_border_2 select-none ">
+    <div className="relative min-w-0 flex-1 h-full md:border-l dark:border-l-dark_border_2 select-none ">
       {/* container */}
       <div className="h-full relative flex flex-col">
         {/* chat header */}

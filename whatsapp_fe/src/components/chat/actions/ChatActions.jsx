@@ -32,12 +32,12 @@ function ChatActions({ socket }) {
       onSubmit={(e) => {
         sendMessageHandler(e)
       }}
-      className="dark:bg-dark_bg_2 h-[60px] w-full flex items-center absolute bottom-0 py-2 px-4 select-none "
+      className="dark:bg-dark_bg_2 h-[60px] w-full flex items-center absolute bottom-0 py-2 px-2 md:px-4 select-none "
     >
       {/* Container */}
-      <div className="w-full flex items-center gap-x-2">
+      <div className="w-full flex items-center gap-x-1 md:gap-x-2">
         {/* icons */}
-        <ul className="flex gap-x-2">
+        <ul className="shrink-0 flex md:gap-x-2">
           <EmojiPickerApp
             textRef={textRef}
             message={message}
@@ -55,7 +55,7 @@ function ChatActions({ socket }) {
         {/* Input */}
         <Input message={message} setMessage={setMessage} textRef={textRef} />
         {/* send button */}
-        <button className="btn" type="submit">
+        <button className="btn shrink-0" type="submit">
           {status === "loading" && loading ? (
             <ClipLoader color="#E9EDEF" size={25} />
           ) : (

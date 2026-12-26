@@ -37,9 +37,9 @@ function Conversation({ convo, socket, online, typing }) {
       }`}
     >
       {/* Container */}
-      <div className="relative w-full flex items-center justify-between py-[10px]">
+      <div className="relative w-full flex items-center justify-between gap-x-3 py-[10px]">
         {/* left */}
-        <div className="flex items-center gap-x-3">
+        <div className="min-w-0 flex-1 flex items-center gap-x-3">
           {/* user picture */}
           <div
             className={`relative min-w-[50px] max-w-[50px] h-[50px] rounded-full overflow-hidden ${
@@ -52,27 +52,23 @@ function Conversation({ convo, socket, online, typing }) {
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="w-full flex flex-col">
-            <h1 className="font-bold flex items-center gap-x-2">
+          <div className="min-w-0 flex-1 flex flex-col">
+            <h1 className="font-bold truncate">
               {capitalize(getConversationName(user, convo.users))}
             </h1>
             <div className="flex items-center gap-x-1 dark:text-dark_text_2">
-              <div className="flex-1 items-center gap-x-1 dark:text-dark_text_2">
+              <div className="min-w-0 flex-1 items-center gap-x-1 dark:text-dark_text_2">
                 {typing === convo._id ? (
                   <p className="text-green_1">Typing...</p>
                 ) : (
-                  <p>
-                    {convo.latestMessage?.message.length > 25
-                      ? `${convo.latestMessage?.message.substring(0, 25)}...`
-                      : convo.latestMessage?.message}
-                  </p>
+                  <p className="truncate">{convo.latestMessage?.message}</p>
                 )}
               </div>
             </div>
           </div>
         </div>
         {/* right */}
-        <div className="flex flex-col gap-y-4 items-end text-xs">
+        <div className="shrink-0 flex flex-col gap-y-4 items-end text-xs">
           <span className="dark:text-dark_text_2">
             {convo.latestMessage && dateHandler(convo.latestMessage?.createdAt)}
           </span>

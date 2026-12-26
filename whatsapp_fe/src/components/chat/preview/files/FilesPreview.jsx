@@ -8,7 +8,7 @@ export default function FilesPreview() {
   const [message, setMessage] = useState("")
   const [activeIndex, setActiveIndex] = useState(0)
   return (
-    <div className="relative py-2 w-full flex items-center justify-center">
+    <div className="relative flex-1 min-h-0 overflow-y-auto scrollbar py-2 w-full">
       <div className="w-full flex flex-col items-center gap-y-5">
         {/* header */}
         <Header activeIndex={activeIndex} />

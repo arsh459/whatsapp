@@ -7,11 +7,11 @@ export default function FileMessage({ FileMessage, message, me }) {
   const { type, file } = FileMessage
   return (
     <div
-      className={`w-full flex mt-2 space-x-3 max-w-xs ${
+      className={`w-full flex mt-2 space-x-3 max-w-[85%] sm:max-w-sm lg:max-w-md ${
         me ? "ml-auto justify-end" : ""
       }`}
     >
-      <div>
+      <div className="min-w-0">
         <div
           className={`relative h-full dark:text-dark_text_1  rounded-lg ${
             me

@@ -27,10 +27,10 @@ function Contact({ contact, setSearchResults, socket }) {
       onClick={() => {
         openConversation()
       }}
-      className="list-none h-[72px] hover:dark:bg-dark_bg_2 cursor-pointer dark:text-dark_text_1"
+      className="list-none h-[72px] hover:dark:bg-dark_bg_2 cursor-pointer dark:text-dark_text_1 px-[10px]"
     >
       <div className="flex items-center gap-x-3 py-[10px]">
-        <div className="flex items-center gap-x-3">
+        <div className="min-w-0 w-full flex items-center gap-x-3">
           {/* user picture */}
           <div className="relative min-w-[50px] max-w-[50px] h-[50px] rounded-full overflow-hidden">
             <img
@@ -39,13 +39,13 @@ function Contact({ contact, setSearchResults, socket }) {
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="w-full flex flex-col">
-            <h1 className="font-bold flex items-center gap-x-2">
+          <div className="min-w-0 flex-1 flex flex-col">
+            <h1 className="font-bold truncate">
               {contact.name}
             </h1>
             <div className="flex items-center gap-x-1 dark:text-dark_text_2">
-              <div className="flex-1 items-center gap-x-1 dark:text-dark_text_2">
-                <p>{contact.status}</p>
+              <div className="min-w-0 flex-1 items-center gap-x-1 dark:text-dark_text_2">
+                <p className="truncate">{contact.status}</p>
               </div>
             </div>
           </div>

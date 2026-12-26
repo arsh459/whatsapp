@@ -1,6 +1,6 @@
 export default function Input({ message, setMessage }) {
   return (
-    <div className="w-full max-w-[60%] dark:bg-dark_hover_1 rounded-lg">
+    <div className="w-[calc(100%-2rem)] md:w-[60%] dark:bg-dark_hover_1 rounded-lg">
       {/* Message input */}
       <input
         type="text"

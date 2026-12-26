@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useSelector } from "react-redux"
 
 import { Notifications } from "./notifications/index.js"
 import { Search, SearchResults } from "./search"
@@ -7,8 +8,13 @@ import SidebarHeader from "./header/SidebarHeader.jsx"
 
 export default function Sidebar({ onlineUsers, typing }) {
   const [searchResults, setSearchResults] = useState([])
+  const { activeConversation } = useSelector((state) => state.chat)
   return (
-    <div className="flex0030 max-w-[30%] h-full select-none">
+    <div
+      className={`${
+        activeConversation._id ? "hidden md:flex" : "flex"
+      } flex-col w-full md:w-[40%] lg:w-[30%] shrink-0 h-full select-none`}
+    >
       {/* Sidebar header */}
       <SidebarHeader />
       {/* Notification */}

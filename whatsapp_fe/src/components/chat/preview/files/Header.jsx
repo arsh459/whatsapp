@@ -11,10 +11,10 @@ export default function Header({ activeIndex }) {
 
   return (
     <div className="w-full ">
-      <div className="w-full flex items-center justify-between">
+      <div className="w-full flex items-center justify-between gap-x-6 pr-4">
         {/* Close Icon/ empy files */}
         <div
-          className="translate-x-4 cursor-pointer"
+          className="shrink-0 translate-x-4 cursor-pointer"
           onClick={() => {
             clearFilesHandler()
           }}
@@ -22,7 +22,7 @@ export default function Header({ activeIndex }) {
           <CloseIcon className="dark:fill-dark_svg_1" />
         </div>
         {/* File name */}
-        <h1 className="dark:text-dark_text_1 text-[15px]">
+        <h1 className="dark:text-dark_text_1 text-[15px] truncate">
           {files[activeIndex]?.file?.name}
         </h1>
         {/* Empty tag */}

@@ -4,6 +4,7 @@ import com.arsh459.whatsapp.common.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.time.Instant;
 
 @Entity
 @Table(name = "users")
@@ -23,6 +24,8 @@ public class User extends BaseEntity {
 
     @Column(nullable = false)
     private String password;
+
+    private Instant lastSeenAt;
 
     protected User() {
     }
@@ -53,6 +56,14 @@ public class User extends BaseEntity {
 
     public String getStatus() {
         return status;
+    }
+
+    public Instant getLastSeenAt() {
+        return lastSeenAt;
+    }
+
+    public void setLastSeenAt(Instant lastSeenAt) {
+        this.lastSeenAt = lastSeenAt;
     }
 
     public String getPassword() {

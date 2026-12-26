@@ -9,6 +9,10 @@ public final class Text {
         return value == null ? null : value.trim();
     }
 
+    public static String containsPattern(String keyword) {
+        return "%" + keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+    }
+
     public static boolean isEmpty(String value) {
         return value == null || value.isEmpty();
     }

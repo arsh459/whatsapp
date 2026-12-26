@@ -15,16 +15,30 @@ services:
       interval: 5s
       retries: 20
 
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
   backend:
     build: ../whatsapp_be
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/whatsapp
       DATABASE_USERNAME: whatsapp
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      REDIS_URL: redis://redis:6379
       ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?}
       REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?}
       CLIENT_ENDPOINT: https://${DOMAIN:?}
@@ -49,4 +63,5 @@ services:
 
 volumes:
   postgres-data:
+  redis-data:
   caddy-data:

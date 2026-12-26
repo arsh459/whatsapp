@@ -15,11 +15,18 @@ public record MessageResponse<C>(
         String message,
         C conversation,
         List<Map<String, Object>> files,
+        QuotedMessage replyTo,
+        Map<UUID, String> reactions,
+        boolean edited,
+        boolean deleted,
         Instant createdAt,
         Instant updatedAt) {
 
     public static <C> MessageResponse<C> of(Message message, C conversation) {
         return new MessageResponse<>(message.getId(), UserSummary.from(message.getSender()), message.getText(),
-                conversation, message.getFiles(), message.getCreatedAt(), message.getUpdatedAt());
+                conversation, message.getFiles(),
+                message.getReplyTo() == null ? null : QuotedMessage.from(message.getReplyTo()),
+                Map.copyOf(message.getReactions()), message.isEdited(), message.isDeleted(),
+                message.getCreatedAt(), message.getUpdatedAt());
     }
 }

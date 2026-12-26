@@ -42,7 +42,7 @@ export default function EmojiPickerApp({
         )}
       </div>
       {showPicker ? (
-        <div className="openEmojiAnimation absolute bottom-[60px] left-[-0.5px] w-full">
+        <div className="openEmojiAnimation absolute z-20 bottom-[60px] left-[-0.5px] w-full">
           <EmojiPicker
             theme="dark"
             onEmojiClick={handleEmoji}

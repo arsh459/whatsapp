@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux"
 import { Conversation } from "./index"
-import { checkOnlineStatus, getConversationId } from "../../../utils/chat"
+import { checkOnlineStatus } from "../../../utils/chat"
 
 export default function Conversations({ onlineUsers, typing }) {
   const { conversations, activeConversation } = useSelector((state) => {
@@ -15,10 +15,10 @@ export default function Conversations({ onlineUsers, typing }) {
         {conversations &&
           conversations
             .filter((c) => {
-              return c.latestMessage || c._id === activeConversation._id
+              return c.latestMessage || c.isGroup || c._id === activeConversation._id
             })
             .map((convo) => {
-              let check = checkOnlineStatus(onlineUsers, user, convo.users)
+              let check = checkOnlineStatus(onlineUsers, user, convo)
               return (
                 <Conversation
                   convo={convo}

@@ -34,7 +34,9 @@ import SpeakerIcon from "./Speaker";
 import DialIcon from "./Dial";
 import VideoDialIcon from "./VideoDial";
 import ValidIcon from "./Valid";
+import TickIcon from "./Tick";
 export {
+  TickIcon,
   CommunityIcon,
   StoryIcon,
   ChatIcon,

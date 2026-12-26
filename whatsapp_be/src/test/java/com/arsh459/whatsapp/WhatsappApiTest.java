@@ -3,6 +3,7 @@ package com.arsh459.whatsapp;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -17,9 +18,12 @@ import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -33,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -55,6 +60,12 @@ class WhatsappApiTest {
         }
 
         @Bean
+        @ServiceConnection(name = "redis")
+        GenericContainer<?> redis() {
+            return new GenericContainer<>("redis:8-alpine").withExposedPorts(6379);
+        }
+
+        @Bean
         GenericContainer<?> s3() {
             return new GenericContainer<>("adobe/s3mock:5.2.3")
                     .withEnv("COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS", "whatsapp-files")
@@ -63,7 +74,7 @@ class WhatsappApiTest {
         }
 
         @Bean
-        DynamicPropertyRegistrar s3Endpoint(GenericContainer<?> s3) {
+        DynamicPropertyRegistrar s3Endpoint(@Qualifier("s3") GenericContainer<?> s3) {
             return registry -> registry.add(
                     "app.s3-endpoint", () -> "http://" + s3.getHost() + ":" + s3.getMappedPort(9090));
         }
@@ -163,9 +174,10 @@ class WhatsappApiTest {
 
         getJson("/message/" + conversationId, bob.token())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].files[0].file.public_id").value("a.pdf"))
-                .andExpect(jsonPath("$[0].files[0].file.bytes").value(12));
+                .andExpect(jsonPath("$.messages", hasSize(1)))
+                .andExpect(jsonPath("$.hasMore").value(false))
+                .andExpect(jsonPath("$.messages[0].files[0].file.public_id").value("a.pdf"))
+                .andExpect(jsonPath("$.messages[0].files[0].file.bytes").value(12));
         getJson("/conversation", alice.token())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0]._id").value(conversationId))
@@ -222,6 +234,196 @@ class WhatsappApiTest {
         postJson("/auth/login", null, """
                 {"email": "%s", "password": "Secret1!"}""".formatted(alice.email()))
                 .andExpect(jsonPath("$.user.picture").value(startsWith("/api/v1/files/")));
+    }
+
+    @Test
+    void countsUnreadMessagesUntilRead() throws Exception {
+        Account alice = register();
+        Account bob = register();
+        Account carol = register();
+        String conversationId = openConversation(alice, bob);
+        sendMessage(alice, conversationId, "one");
+        String second = sendMessage(alice, conversationId, "two");
+
+        getJson("/conversation", bob.token())
+                .andExpect(jsonPath("$[0].unread").value(2))
+                .andExpect(jsonPath("$[0].users[?(@._id == '%s')].readAt".formatted(bob.id())).isEmpty());
+        getJson("/conversation", alice.token()).andExpect(jsonPath("$[0].unread").value(0));
+
+        call(HttpMethod.DELETE, "/message/" + second, alice, "{}").andExpect(status().isOk());
+        getJson("/conversation", bob.token()).andExpect(jsonPath("$[0].unread").value(1));
+
+        call(HttpMethod.POST, "/conversation/" + conversationId + "/read", carol, "{}")
+                .andExpect(status().isForbidden());
+        call(HttpMethod.POST, "/conversation/" + conversationId + "/read", bob, "{}")
+                .andExpect(status().isNoContent());
+        getJson("/conversation", bob.token()).andExpect(jsonPath("$[0].unread").value(0));
+        getJson("/conversation", alice.token())
+                .andExpect(jsonPath("$[0].users[?(@._id == '%s')].readAt".formatted(bob.id())).isNotEmpty());
+
+        sendMessage(alice, conversationId, "three");
+        getJson("/conversation", bob.token()).andExpect(jsonPath("$[0].unread").value(1));
+    }
+
+    @Test
+    void managesGroups() throws Exception {
+        Account alice = register();
+        Account bob = register();
+        Account carol = register();
+        Account dave = register();
+
+        postJson("/conversation/group", alice.token(), """
+                {"name": "Empty", "users": ["%s"]}""".formatted(alice.id())).andExpect(status().isBadRequest());
+        postJson("/conversation/group", alice.token(), """
+                {"name": " ", "users": ["%s"]}""".formatted(bob.id())).andExpect(status().isBadRequest());
+        String groupId = JsonPath.read(postJson("/conversation/group", alice.token(), """
+                {"name": " Friends ", "users": ["%s", "%s"]}""".formatted(bob.id(), carol.id()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Friends"))
+                .andExpect(jsonPath("$.isGroup").value(true))
+                .andExpect(jsonPath("$.admin").value(alice.id()))
+                .andExpect(jsonPath("$.users", hasSize(3)))
+                .andReturn().getResponse().getContentAsString(), "$._id");
+
+        assertThat(openConversation(alice, bob)).isNotEqualTo(groupId);
+        sendMessage(alice, groupId, "hi all");
+        getJson("/message/" + groupId, carol.token()).andExpect(jsonPath("$.messages", hasSize(1)));
+        getJson("/message/" + groupId, dave.token()).andExpect(status().isForbidden());
+
+        String members = "/conversation/" + groupId + "/members";
+        String addDave = """
+                {"users": ["%s", "%s"]}""".formatted(dave.id(), bob.id());
+        call(HttpMethod.POST, members, bob, addDave).andExpect(status().isForbidden());
+        call(HttpMethod.PUT, "/conversation/" + groupId, bob, """
+                {"name": "Mine"}""").andExpect(status().isForbidden());
+        call(HttpMethod.DELETE, members + "/" + carol.id(), bob, "{}").andExpect(status().isForbidden());
+
+        call(HttpMethod.POST, members, alice, addDave)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.users", hasSize(4)));
+        getJson("/conversation", dave.token())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].unread").value(0));
+        call(HttpMethod.PUT, "/conversation/" + groupId, alice, """
+                {"name": "Best Friends"}""")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Best Friends"));
+
+        call(HttpMethod.DELETE, members + "/" + bob.id(), alice, "{}").andExpect(status().isNoContent());
+        getJson("/message/" + groupId, bob.token()).andExpect(status().isForbidden());
+        call(HttpMethod.DELETE, members + "/" + alice.id(), alice, "{}").andExpect(status().isNoContent());
+        String newAdmin = JsonPath.read(getJson("/conversation", carol.token())
+                .andExpect(jsonPath("$[0].users", hasSize(2)))
+                .andReturn().getResponse().getContentAsString(), "$[0].admin");
+        assertThat(newAdmin).isIn(carol.id(), dave.id());
+
+        call(HttpMethod.DELETE, members + "/" + dave.id(), dave, "{}").andExpect(status().isNoContent());
+        call(HttpMethod.DELETE, members + "/" + carol.id(), carol, "{}").andExpect(status().isNoContent());
+        getJson("/message/" + groupId, carol.token()).andExpect(status().isNotFound());
+
+        String direct = openConversation(alice, bob);
+        call(HttpMethod.POST, "/conversation/" + direct + "/members", alice, addDave)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void repliesReactsEditsAndDeletes() throws Exception {
+        Account alice = register();
+        Account bob = register();
+        Account carol = register();
+        String conversationId = openConversation(alice, bob);
+        String otherConversation = openConversation(alice, carol);
+        String original = sendMessage(alice, conversationId, "helo");
+
+        postJson("/message", bob.token(), """
+                {"convo_id": "%s", "message": "what?", "reply_to": "%s"}""".formatted(conversationId, original))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.replyTo._id").value(original))
+                .andExpect(jsonPath("$.replyTo.message").value("helo"));
+        postJson("/message", alice.token(), """
+                {"convo_id": "%s", "message": "leak", "reply_to": "%s"}""".formatted(otherConversation, original))
+                .andExpect(status().isBadRequest());
+
+        String reaction = "/message/" + original + "/reaction";
+        call(HttpMethod.PUT, reaction, bob, "{\"emoji\": \"\uD83D\uDC4D\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reactions['%s']".formatted(bob.id())).value("\uD83D\uDC4D"));
+        call(HttpMethod.PUT, reaction, carol, "{\"emoji\": \"x\"}").andExpect(status().isForbidden());
+        call(HttpMethod.PUT, reaction, bob, "{\"emoji\": \"%s\"}".formatted("x".repeat(33)))
+                .andExpect(status().isBadRequest());
+        call(HttpMethod.PUT, reaction, bob, "{\"emoji\": \"\"}")
+                .andExpect(jsonPath("$.reactions['%s']".formatted(bob.id())).doesNotExist());
+
+        String edit = "{\"message\": \"hello\"}";
+        call(HttpMethod.PUT, "/message/" + original, bob, edit).andExpect(status().isForbidden());
+        call(HttpMethod.PUT, "/message/" + original, alice, "{\"message\": \" \"}").andExpect(status().isBadRequest());
+        call(HttpMethod.PUT, "/message/" + original, alice, edit)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("hello"))
+                .andExpect(jsonPath("$.edited").value(true));
+
+        call(HttpMethod.PUT, reaction, bob, "{\"emoji\": \"y\"}").andExpect(status().isOk());
+        call(HttpMethod.DELETE, "/message/" + original, bob, "{}").andExpect(status().isForbidden());
+        call(HttpMethod.DELETE, "/message/" + original, alice, "{}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deleted").value(true))
+                .andExpect(jsonPath("$.message").value(""));
+        call(HttpMethod.PUT, "/message/" + original, alice, edit).andExpect(status().isBadRequest());
+        getJson("/message/" + conversationId, bob.token())
+                .andExpect(jsonPath("$.messages", hasSize(2)))
+                .andExpect(jsonPath("$.messages[0].deleted").value(true))
+                .andExpect(jsonPath("$.messages[0].reactions").isEmpty())
+                .andExpect(jsonPath("$.messages[1].replyTo.deleted").value(true))
+                .andExpect(jsonPath("$.messages[1].replyTo.message").value(""));
+    }
+
+    @Test
+    void pagesAndSearchesMessages() throws Exception {
+        Account alice = register();
+        Account bob = register();
+        Account carol = register();
+        String conversationId = openConversation(alice, bob);
+        String otherConversation = openConversation(alice, carol);
+        List<String> ids = new ArrayList<>();
+        for (int i = 1; i <= 7; i++) {
+            ids.add(sendMessage(alice, conversationId, i % 3 == 0 ? "Lunch 100% " + i : "message " + i));
+        }
+        String foreign = sendMessage(alice, otherConversation, "lunch elsewhere");
+        String path = "/message/" + conversationId;
+
+        getJson(path + "?limit=3", bob.token())
+                .andExpect(jsonPath("$.messages[*]._id", is(ids.subList(4, 7))))
+                .andExpect(jsonPath("$.hasMore").value(true));
+        getJson(path + "?limit=3&before=" + ids.get(4), bob.token())
+                .andExpect(jsonPath("$.messages[*]._id", is(ids.subList(1, 4))))
+                .andExpect(jsonPath("$.hasMore").value(true));
+        getJson(path + "?limit=3&before=" + ids.get(1), bob.token())
+                .andExpect(jsonPath("$.messages[*]._id", is(ids.subList(0, 1))))
+                .andExpect(jsonPath("$.hasMore").value(false));
+        getJson(path + "?before=" + foreign, bob.token()).andExpect(status().isBadRequest());
+        getJson(path + "?before=" + ids.get(4), carol.token()).andExpect(status().isForbidden());
+
+        getJson(path + "/search?keyword=LUNCH", bob.token())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*]._id", is(List.of(ids.get(2), ids.get(5)))));
+        getJson(path + "/search?keyword=0%25", bob.token()).andExpect(jsonPath("$", hasSize(2)));
+        getJson(path + "/search?keyword=_", bob.token()).andExpect(jsonPath("$", hasSize(0)));
+        getJson(path + "/search?keyword=%20", bob.token()).andExpect(status().isBadRequest());
+        getJson(path + "/search?keyword=lunch", carol.token()).andExpect(status().isForbidden());
+    }
+
+    private String sendMessage(Account from, String conversationId, String text) throws Exception {
+        return JsonPath.read(postJson("/message", from.token(), """
+                {"convo_id": "%s", "message": "%s"}""".formatted(conversationId, text))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(), "$._id");
+    }
+
+    private ResultActions call(HttpMethod method, String path, Account account, String body) throws Exception {
+        return mvc.perform(MockMvcRequestBuilders.request(method, "/api/v1" + path)
+                .header("Authorization", "Bearer " + account.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 
     private Account register() throws Exception {

@@ -27,7 +27,7 @@ function HandleAndSend({ activeIndex, setActiveIndex, message, socket }) {
     setLoading(true)
     setError("")
     try {
-      const uploaded_files = await uploadFiles(files)
+      const uploaded_files = await uploadFiles(files, token)
       const newMessage = await dispatch(
         sendMessage({
           token,

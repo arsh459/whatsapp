@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit"
 import axios from "axios"
+import { uploadPicture } from "../utils/upload"
 
 const AUTH_ENDPOINT = `${import.meta.env.VITE_API_ENDPOINT}/auth`
 
@@ -18,11 +19,17 @@ const initialState = {
 
 export const registerUser = createAsyncThunk(
   "auth/register",
-  async (values, { rejectWithValue }) => {
+  async ({ picture, ...values }, { rejectWithValue }) => {
     try {
-      const { data } = await axios.post(`${AUTH_ENDPOINT}/register`, {
-        ...values,
-      })
+      const { data } = await axios.post(`${AUTH_ENDPOINT}/register`, values)
+      if (picture) {
+        data.user.picture = await uploadPicture(picture, data.user.token).catch(
+          () => {
+            alert("Your account is ready, but the picture could not be uploaded.")
+            return data.user.picture
+          }
+        )
+      }
       return data
     } catch (error) {
       return rejectWithValue(error.response.data.error.message)

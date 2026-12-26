@@ -47,6 +47,10 @@ public class User extends BaseEntity {
         return picture;
     }
 
+    public void setPicture(String picture) {
+        this.picture = picture;
+    }
+
     public String getStatus() {
         return status;
     }

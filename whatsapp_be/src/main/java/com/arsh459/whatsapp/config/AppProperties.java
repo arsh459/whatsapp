@@ -15,6 +15,9 @@ public record AppProperties(
         Duration refreshTokenTtl,
         @NotBlank String clientEndpoint,
         int socketPort,
+        @NotBlank String filesBucket,
+        @NotBlank String awsRegion,
+        String s3Endpoint,
         @NotBlank String defaultPicture,
         @NotBlank String defaultStatus) {
 }

@@ -76,9 +76,10 @@ public class AuthController {
                 .body(AuthResponse.of(message, user, tokenService.createAccessToken(user.getId())));
     }
 
-    private static ResponseEntity.BodyBuilder withRefreshCookie(String value, Duration maxAge) {
+    private ResponseEntity.BodyBuilder withRefreshCookie(String value, Duration maxAge) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_COOKIE, value)
                 .httpOnly(true)
+                .secure(properties.clientEndpoint().startsWith("https://"))
                 .path(REFRESH_PATH)
                 .maxAge(maxAge)
                 .build();

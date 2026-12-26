@@ -19,7 +19,11 @@ export default function FileOthers({ file, type }) {
             </span>
           </div>
         </div>
-        <a href={file.secure_url} target="_blank" download>
+        <a
+          href={file.secure_url}
+          target="_blank"
+          download={`${file.original_filename}.${file.public_id.split(".")[1]}`}
+        >
           <DownloadIcon />
         </a>
       </div>

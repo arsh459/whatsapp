@@ -1,0 +1,52 @@
+name: whatsapp
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: whatsapp
+      POSTGRES_USER: whatsapp
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "whatsapp"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ../whatsapp_be
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/whatsapp
+      DATABASE_USERNAME: whatsapp
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?}
+      CLIENT_ENDPOINT: https://${DOMAIN:?}
+      FILES_BUCKET: ${FILES_BUCKET:?}
+      AWS_REGION: ${AWS_REGION:?}
+      S3_ENDPOINT: ""
+      JAVA_TOOL_OPTIONS: -Xmx512m
+
+  web:
+    build: ../whatsapp_fe
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+volumes:
+  postgres-data:
+  caddy-data:

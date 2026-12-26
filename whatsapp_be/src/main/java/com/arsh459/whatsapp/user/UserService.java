@@ -20,6 +20,13 @@ public class UserService {
         return users.findById(id).orElseThrow(() -> ApiException.badRequest("User does not exist"));
     }
 
+    @Transactional
+    public UserResponse changePicture(UUID id, String picture) {
+        User user = getUser(id);
+        user.setPicture(picture);
+        return UserResponse.from(user);
+    }
+
     public List<UserResponse> search(String keyword, UUID currentUserId) {
         String pattern = "%" + escapeLikeWildcards(keyword) + "%";
         return users.search(pattern, currentUserId).stream().map(UserResponse::from).toList();

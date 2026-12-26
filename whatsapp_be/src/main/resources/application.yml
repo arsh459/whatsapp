@@ -13,6 +13,10 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.default_batch_fetch_size: 50
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: ${PORT:8000}
@@ -26,5 +30,8 @@ app:
   refresh-token-ttl: 30d
   client-endpoint: ${CLIENT_ENDPOINT:http://localhost:3000}
   socket-port: ${SOCKET_PORT:8001}
+  files-bucket: ${FILES_BUCKET:whatsapp-files}
+  aws-region: ${AWS_REGION:us-east-1}
+  s3-endpoint: ${S3_ENDPOINT:http://localhost:9090}
   default-picture: ${DEFAULT_PICTURE:https://res.cloudinary.com/dkd5jblv5/image/upload/v1675976806/Default_ProfilePicture_gjngnb.png}
   default-status: ${DEFAULT_STATUS:Hey there ! I am using whatsapp}

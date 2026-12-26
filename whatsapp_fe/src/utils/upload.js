@@ -1,23 +1,26 @@
 import axios from "axios"
 
-const cloud_secret = import.meta.env.VITE_CLOUD_SECRET
-const cloud_name = import.meta.env.VITE_CLOUD_NAME
+const FILES_ENDPOINT = `${import.meta.env.VITE_API_ENDPOINT}/files`
+const PICTURE_ENDPOINT = `${import.meta.env.VITE_API_ENDPOINT}/user/picture`
 
-export const uploadFiles = async (files) => {
+export const uploadFiles = async (files, token) => {
   let uploaded = []
   for (const { file, type } of files) {
-    uploaded.push({ file: await uploadToCloudinary(file), type })
+    const { data } = await axios.postForm(
+      FILES_ENDPOINT,
+      { file },
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+    uploaded.push({ file: data, type })
   }
   return uploaded
 }
 
-const uploadToCloudinary = async (file) => {
-  const formData = new FormData()
-  formData.append("upload_preset", cloud_secret)
-  formData.append("file", file)
-  const { data } = await axios.post(
-    `https://api.cloudinary.com/v1_1/${cloud_name}/raw/upload`,
-    formData
+export const uploadPicture = async (file, token) => {
+  const { data } = await axios.putForm(
+    PICTURE_ENDPOINT,
+    { file },
+    { headers: { Authorization: `Bearer ${token}` } }
   )
-  return data
+  return data.picture
 }

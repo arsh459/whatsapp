@@ -17,6 +17,7 @@
   <properties>
     <java.version>21</java.version>
     <netty-socketio.version>2.0.14</netty-socketio.version>
+    <awssdk.version>2.61.7</awssdk.version>
   </properties>
 
   <dependencies>
@@ -53,6 +54,11 @@
       <groupId>com.corundumstudio.socketio</groupId>
       <artifactId>netty-socketio</artifactId>
       <version>${netty-socketio.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+      <version>${awssdk.version}</version>
     </dependency>
 
     <dependency>
